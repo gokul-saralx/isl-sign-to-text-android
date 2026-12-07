@@ -4,12 +4,18 @@ An offline Android prototype for recognizing held Indian Sign Language poses. Th
 
 The app includes A–Z, Afternoon, Bye-bye, Camera, Good, and House. Search the vocabulary, try the built-in reference images, or choose a photo from the device. You can teach and practice custom signs, edit the transcript, add spaces, clear it, and copy it to the Android clipboard. Recognition and saved examples stay on the device. The app translates held poses. Continuous signing and signs that depend on movement require a different recognition method.
 
+## Download and install
+
+The APK requires Android 8.0 or newer and an up-to-date Android System WebView.
+
+1. Open the [latest GitHub release](https://github.com/gokul-saralx/isl-sign-to-text-android/releases/latest). Under **Assets**, download the file ending in `.apk`.
+2. On your phone, open the APK from **Files → Downloads**. If Android asks, allow installation from the app you used to open the file, then tap **Install**.
+3. Open **ISL Sign to Text** and allow camera access. The rear camera starts automatically. To use a saved image, choose **Try a photo**.
+
+If you have the previous APK from this project, install the update over it to keep your taught signs.
+
 ## Getting a clear match
 Open a letter's **Try example** first to see the intended pose. In camera mode, keep the whole hand or both hands in view, match the palm angle shown on the card, and hold briefly. Wait for **Added** in the camera status, then lower your hands before repeating the same letter. If the camera shows **No clear match**, try better lighting or change the angle to match the reference.
-
-## Install the APK
-
-Open the APK on an Android 8.0 or newer device with an up-to-date Android System WebView. If Android asks, allow installation from the app you used to open the APK. Launch **ISL Sign to Text** and allow camera access. Photos can be used without camera permission.
 
 ## Build locally
 
