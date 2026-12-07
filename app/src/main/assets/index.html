@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign to Text</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead"><span class="brand">SIGN TO TEXT</span><span class="scope">Indian Sign Language · Prototype</span></header>
+    <h1>Sign to Text</h1>
+    <p class="intro">Use your camera or a photo to turn supported Indian Sign Language signs into text.</p>
+    <div class="workspace">
+      <section class="card" aria-labelledby="camera-title">
+        <div class="card-title"><h2 id="camera-title">Camera</h2><span id="camera-state" class="pill">Off</span></div>
+        <div class="stage" id="stage">
+          <video id="video" autoplay muted playsinline hidden aria-label="Mirrored camera preview"></video>
+          <img id="photo" alt="Uploaded handshape" hidden>
+          <div class="placeholder" id="placeholder"><div class="frame" aria-hidden="true"></div><span>Start the camera or try a photo</span></div>
+        </div>
+        <div class="controls"><button id="camera" class="primary">Start camera</button><button id="flip-camera" type="button" hidden>Use front camera</button><button id="upload">Try a photo</button><input id="file" type="file" accept="image/*" hidden></div>
+        <p id="status" class="hint" role="status">Keep your hands visible and well lit.</p>
+      </section>
+      <section class="card transcript" aria-labelledby="text-title">
+        <div class="card-title"><h2 id="text-title">Transcript</h2><span class="pill">Editable</span></div>
+        <label class="sr-only" for="output">Recognized text</label>
+        <textarea id="output" placeholder="Recognized signs appear here"></textarea>
+        <div class="controls"><button id="copy" class="primary">Copy text</button><button id="space">Add space</button><button id="clear">Clear</button></div>
+        <p class="hint" id="copy-status" role="status">Hold a sign steady. Lower your hand before repeating it.</p>
+      </section>
+    </div>
+    <section class="card training" aria-labelledby="guide-title">
+      <div class="card-title"><h2 id="guide-title">Teach a sign</h2><span id="ready" class="pill">0 custom signs ready</span></div>
+      <p class="hint">Add another ISL sign you can hold still. Switch to teaching, type the output you want, then save five examples using the camera or photos. Vary your hand position slightly between examples.</p>
+      <form id="training-form" class="controls">
+        <label for="label">Text for this sign</label>
+        <input id="label" required maxlength="60" autocomplete="off" placeholder="e.g. a letter or a word">
+        <button id="capture" type="submit" class="primary" disabled>Save example</button>
+        <button id="recognize" type="button">Switch to teaching</button>
+      </form>
+      <p id="training-status" class="hint" role="status">Your examples are saved in this browser as hand coordinates.</p>
+      <ul id="learned" class="signs"></ul>
+    </section>
+    <section class="card vocabulary" aria-labelledby="vocabulary-title">
+      <div class="card-title"><h2 id="vocabulary-title">Built-in signs</h2><span class="pill" id="library-count"></span></div>
+      <p class="hint">Use the examples to see how to position your hands, or try one to test recognition.</p>
+      <label for="vocabulary-search">Find a letter or word</label>
+      <input id="vocabulary-search" type="search" autocomplete="off">
+      <p class="hint" id="vocabulary-empty" hidden>No signs match your search.</p>
+      <div class="signs" id="built-in"></div>
+    </section>
+    <footer>Camera and photo processing stays in your browser. Supports isolated signs held still.</footer>
+  </main>
+</body>
+</html>

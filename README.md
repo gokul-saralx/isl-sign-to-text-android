@@ -1,0 +1,25 @@
+# ISL Sign to Text for Android
+
+An offline Android prototype for recognizing held Indian Sign Language poses. The app opens the rear camera after camera permission is granted. Use **Use front camera** to switch cameras. Stop the camera when you are done. If the app goes into the background, it pauses the camera and you can start it again when you return.
+
+The app includes A–Z, Afternoon, Bye-bye, Camera, Good, and House. Search the vocabulary, try the built-in reference images, or choose a photo from the device. You can teach and practice custom signs, edit the transcript, add spaces, clear it, and copy it to the Android clipboard. Recognition and saved examples stay on the device. The app translates held poses. Continuous signing and signs that depend on movement require a different recognition method.
+
+## Install the APK
+
+Open the APK on an Android 8.0 or newer device with an up-to-date Android System WebView. If Android asks, allow installation from the app you used to open the APK. Launch **ISL Sign to Text** and allow camera access. Photos can be used without camera permission.
+
+## Build locally
+
+Install Python 3, JDK 17, Android SDK Platform 35, and Android SDK Build-Tools 35.0.0. Set `JAVA_HOME` and `ANDROID_SDK_ROOT`, then run:
+
+```sh
+python build_apk.py
+```
+
+The signed APK is created at `build/ISL-Sign-to-Text.apk`. The script generates a local signing key in `build/` when needed. Keep that key if you want later APKs from the same checkout to update an existing installation. The repository excludes keys and build output.
+
+## Source layout
+
+- `app/src/main/java/` contains the Android activity, camera permission handling, photo picker, and clipboard integration.
+- `app/src/main/assets/` contains the offline interface and MediaPipe runtime, model, and vocabulary.
+- `app/src/main/assets/vocabulary.json` contains the versioned vocabulary and pose templates. See [data credits and the browser prototype notes](DATA-AND-WEB.md).
