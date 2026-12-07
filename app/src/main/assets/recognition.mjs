@@ -75,23 +75,30 @@ export function matchSign(features, entries, minimum = 5) {
   return bestMatch(personal, .035) || bestMatch(ranked, .055);
 }
 
-export function createHold(commit, holdMs = 650, releaseMs = 250) {
-  let candidate = '', since = 0, locked = '', releasedAt = null;
+export function createHold(commit, holdMs = 280, releaseMs = 300) {
+  const requiredMatches = 3;
+  const missedFrameGraceMs = 220;
+  let candidate = '', since = 0, lastMatch = 0, matches = 0;
+  let locked = '', releasedAt = null;
   return (sign, now) => {
     if (!sign) {
-      candidate = '';
+      if (now - lastMatch > missedFrameGraceMs) candidate = '';
       releasedAt ??= now;
       if (now - releasedAt >= releaseMs) locked = '';
-      return;
+      return false;
     }
     releasedAt = null;
     if (sign !== candidate) {
       candidate = sign;
       since = now;
+      matches = 0;
     }
-    if (locked !== sign && now - since >= holdMs) {
-      locked = sign;
-      commit(sign);
-    }
+    matches++;
+    lastMatch = now;
+    if (locked === sign) return true;
+    if (matches < requiredMatches || now - since < holdMs) return false;
+    locked = sign;
+    commit(sign);
+    return true;
   };
 }

@@ -21,6 +21,23 @@ let stream;
 let frame = 0;
 let photoUrl;
 let lastFrame = -Infinity;
+const inferenceCanvas = document.createElement('canvas');
+const inferenceContext = inferenceCanvas.getContext('2d', { alpha: false });
+
+function cameraInput() {
+  const width = video.videoWidth;
+  const height = video.videoHeight;
+  const scale = 640 / Math.max(width, height);
+  if (!androidApp || !inferenceContext || scale >= 1) return video;
+  const scaledWidth = Math.max(1, Math.round(width * scale));
+  const scaledHeight = Math.max(1, Math.round(height * scale));
+  if (inferenceCanvas.width !== scaledWidth || inferenceCanvas.height !== scaledHeight) {
+    inferenceCanvas.width = scaledWidth;
+    inferenceCanvas.height = scaledHeight;
+  }
+  inferenceContext.drawImage(video, 0, 0, scaledWidth, scaledHeight);
+  return inferenceCanvas;
+}
 let busy = false;
 let cameraStarting = false;
 let cameraVersion = 0;
@@ -97,7 +114,11 @@ camera.addEventListener('click', async () => {
   clearPhoto();
   placeholder.hidden = false;
   cameraState.textContent = 'Opening';
-  say('Allow camera access when your browser asks.');
+  say(androidApp ? 'Allow camera access if Android asks.' : 'Allow camera access when your browser asks.');
+  const startingModel = loadModel().then(
+    recognizer => ({ recognizer }),
+    error => ({ error })
+  );
   try {
     const input = await navigator.mediaDevices.getUserMedia({
       video: {
@@ -118,13 +139,16 @@ camera.addEventListener('click', async () => {
     video.setAttribute('aria-label', isFront ? 'Mirrored front camera preview' : 'Rear camera preview');
     video.srcObject = input;
     await video.play();
-    say('Loading hand recognition…');
-    const recognizer = await loadModel();
     if (version !== cameraVersion) return;
-
-    let videoTime = -1;
     video.hidden = false;
     placeholder.hidden = true;
+    say('Starting recognition…');
+    const { recognizer, error } = await startingModel;
+    if (version !== cameraVersion) return;
+    if (error) throw error;
+
+    let videoTime = -1;
+    lastFrame = -Infinity;
     camera.textContent = 'Stop camera';
     cameraState.textContent = 'On';
     track.addEventListener('ended', () => {
@@ -138,7 +162,10 @@ camera.addEventListener('click', async () => {
         videoTime = video.currentTime;
         lastFrame = now;
         try {
-          observe(recognizer.detect(video), video.videoWidth, video.videoHeight, now);
+          const input = cameraInput();
+          const width = input === video ? video.videoWidth : inferenceCanvas.width;
+          const height = input === video ? video.videoHeight : inferenceCanvas.height;
+          observe(recognizer.detect(input), width, height, now);
         } catch (error) {
           console.error(error);
           stopCamera();
@@ -370,8 +397,10 @@ function showMatch(still, now) {
     (matchPersonalSign(latest, practicing.samples) ? practicing.label : '') :
     matchSign(latest, activeVocabulary);
   if (still && sign) append(sign);
-  if (!still) hold(sign, now);
-  say(sign ? (still ? 'Recognized ' + sign + '.' : 'Detected ' + sign + '. Hold steady to add it.') :
+  const committed = !still && hold(sign, now);
+  const statusText = still ? 'Recognized ' + sign + '.' : committed ?
+    'Added ' + sign + '. Lower your hands to repeat it.' : 'Detected ' + sign + '. Hold briefly.';
+  say(sign ? statusText :
     latest ? (practicing ? 'Hands detected. Try the same hand shape and angle you used in your examples.' :
       'No clear match for this sign.') : 'Show one or two hands clearly.');
 }
