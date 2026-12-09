@@ -359,10 +359,10 @@ function refreshVocabulary() {
     const own = custom.get(entry.label.toLowerCase());
     if (!own) return entry;
     custom.delete(entry.label.toLowerCase());
-    return { ...entry, samples: [...entry.samples, ...own.samples], personalSamples: own.samples };
+    return { ...entry, personalSamples: own.samples };
   });
   activeVocabulary = combined.concat([...custom.values()]
-    .map(entry => ({ ...entry, personalSamples: entry.samples })));
+    .map(entry => ({ label: entry.label, samples: [], personalSamples: entry.samples })));
 }
 
 function cancelCapture() {
@@ -475,11 +475,7 @@ recognize.addEventListener('click', () => {
   trainingStatus.textContent = learning ? 'Teaching mode. Save examples to teach a sign.' :
     'Recognition mode. Hold a learned sign or select a photo.';
   if (learning) labelInput.focus();
-  if (!learning && latest && !stream) {
-    const sign = matchSign(latest, activeVocabulary);
-    if (sign) append(sign);
-    say(sign ? 'Recognized ' + sign + '.' : 'No clear match for this photo.');
-  }
+  if (!learning && latest && !stream) showMatch(true, performance.now());
 });
 refresh();
 

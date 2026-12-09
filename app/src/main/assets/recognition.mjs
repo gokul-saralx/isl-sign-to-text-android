@@ -1,4 +1,5 @@
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const personalMaxDistance = .26;
 
 export function describeHands(landmarks, width, height) {
   if (!landmarks.length || landmarks.length > 2 || !width || !height) return null;
@@ -51,7 +52,7 @@ function personalScore(features, samples) {
 
 export function matchPersonalSign(features, samples) {
   if (!features || samples.length < 5) return false;
-  return personalScore(features, samples) <= .26;
+  return personalScore(features, samples) <= personalMaxDistance;
 }
 
 function bestMatch(ranked, margin) {
@@ -66,10 +67,11 @@ export function matchSign(features, entries, minimum = 5) {
   const ranked = [];
   const personal = [];
   for (const { label, samples, personalSamples, minimumMargin, maxDistance = .22 } of entries) {
-    if (samples.length < minimum) continue;
-    ranked.push({ label, maxDistance, minimumMargin, score: scorePose(features, samples) });
+    if (samples.length >= minimum) {
+      ranked.push({ label, maxDistance, minimumMargin, score: scorePose(features, samples) });
+    }
     if (personalSamples?.length >= minimum) {
-      personal.push({ label, maxDistance: .22, score: personalScore(features, personalSamples) });
+      personal.push({ label, maxDistance: personalMaxDistance, score: personalScore(features, personalSamples) });
     }
   }
   return bestMatch(personal, .035) || bestMatch(ranked, .055);
