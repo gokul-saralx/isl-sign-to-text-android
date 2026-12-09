@@ -500,7 +500,7 @@ for (const entry of builtIn) {
   });
   card.append(heading, image);
   if (entry.example) card.append(button);
-  card.dataset.sign = entry.label.toLowerCase();
+  card.dataset.sign = [entry.label, ...(entry.aliases ?? [])].join(' ').toLowerCase();
   byId('built-in').append(card);
 }
 

@@ -11,7 +11,7 @@ A Windows browser prototype for the A–Z fingerspelling alphabet and a starter 
 ## Try the built-in signs
 
 - **Letters:** A–Z.
-- **Everyday signs:** Afternoon, Bye-bye, Camera, Good and House.
+- **Everyday signs:** Afternoon, Bad, Bye-bye, Camera, Good, Hello, House, Morning, Night, Please, and Thank you.
 
 Search **Built-in signs** to find a letter or word. Click **Start camera**, allow access, and copy the hand position shown on its card. Keep your hands visible and hold the pose for about two-thirds of a second. Lower your hands briefly before repeating a sign. You can also choose **Try example** on a letter card or upload your own photo. For C, use one hand and copy the curved shape in the photo. Either hand works.
 

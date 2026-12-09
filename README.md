@@ -2,7 +2,7 @@
 
 An offline Android prototype for recognizing held Indian Sign Language poses. The app opens the rear camera after camera permission is granted. Use **Use front camera** to switch cameras. Stop the camera when you are done. If the app goes into the background, it pauses the camera and you can start it again when you return.
 
-The app includes A–Z, Afternoon, Bye-bye, Camera, Good, and House. Search the vocabulary, try the built-in reference images, or choose a photo from the device. You can teach and practice custom signs, edit the transcript, add spaces, clear it, and copy it to the Android clipboard. Recognition and saved examples stay on the device. The app translates held poses. Continuous signing and signs that depend on movement require a different recognition method.
+The app includes A–Z and everyday signs such as Bad, Good, Hello, Morning, Night, Please, and Thank you. Search for **Hey** or **Hi** to find **Hello**. Search the vocabulary, try the built-in reference images, or choose a photo from the device. You can teach and practice custom signs, edit the transcript, add spaces, clear it, and copy it to the Android clipboard. Recognition and saved examples stay on the device. The app translates held poses. Continuous signing and signs that depend on movement require a different recognition method.
 
 ## Download and install
 
