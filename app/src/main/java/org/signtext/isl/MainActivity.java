@@ -12,6 +12,9 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -30,6 +33,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Locale;
 
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -43,10 +47,28 @@ public final class MainActivity extends Activity {
     private PermissionRequest cameraRequest;
     private ValueCallback<Uri[]> photoCallback;
     private boolean requestingCamera;
+    private TextToSpeech speech;
+    private boolean speechReady;
+    private boolean resumed;
+    private int utteranceId;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Handler main = new Handler(Looper.getMainLooper());
+        speech = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override
+            public void onInit(final int status) {
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (speech != null && status == TextToSpeech.SUCCESS) {
+                            speechReady = speech.setLanguage(Locale.ENGLISH) >= TextToSpeech.LANG_AVAILABLE;
+                        }
+                    }
+                });
+            }
+        });
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(BACKGROUND);
         webView = new WebView(this);
@@ -80,7 +102,7 @@ public final class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
-        webView.addJavascriptInterface(new ClipboardBridge(), "SignToTextAndroid");
+        webView.addJavascriptInterface(new AppBridge(), "SignToTextAndroid");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -212,6 +234,8 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        resumed = false;
+        speech.stop();
         if (!requestingCamera) {
             webView.evaluateJavascript("window.dispatchEvent(new Event('sign-app-pause'))", null);
         }
@@ -222,18 +246,43 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         webView.onResume();
     }
 
     @Override
     protected void onDestroy() {
+        speech.shutdown();
+        speech = null;
         if (cameraRequest != null) cameraRequest.deny();
         if (photoCallback != null) photoCallback.onReceiveValue(null);
         webView.destroy();
         super.onDestroy();
     }
 
-    public final class ClipboardBridge {
+    public final class AppBridge {
+        @JavascriptInterface
+        public void speakSign(final String value) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (resumed && speech != null && speechReady && value != null && !value.isEmpty()) {
+                        speech.speak(value, TextToSpeech.QUEUE_ADD, null, "sign-" + ++utteranceId);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSpeech() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (speech != null) speech.stop();
+                }
+            });
+        }
+
         @JavascriptInterface
         public void copyText(String value) {
             runOnUiThread(new Runnable() {

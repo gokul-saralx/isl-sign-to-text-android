@@ -15,6 +15,9 @@ The APK requires Android 8.0 or newer and an up-to-date Android System WebView.
 If you have the previous APK from this project, install the update over it to keep your taught signs.
 
 ## Getting a clear match
+
+The app reads each recognized letter or word aloud as it enters the transcript using Android's text-to-speech engine. Turn off **Speak recognized signs** in the transcript controls to mute it.
+
 Open a letter's **Try example** first to see the intended pose. In camera mode, keep the whole hand or both hands in view, match the palm angle shown on the card, and hold briefly. Wait for **Added** in the camera status, then lower your hands before repeating the same letter. If the camera shows **No clear match**, try better lighting or change the angle to match the reference.
 
 ## Build locally

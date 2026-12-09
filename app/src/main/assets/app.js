@@ -45,11 +45,29 @@ let facingMode = androidApp ? 'environment' : 'user';
 flipCamera.hidden = !androidApp;
 
 const say = message => { if (status.textContent !== message) status.textContent = message; };
+const speakSigns = byId('speak-signs');
+const speechBridge = window.SignToTextAndroid;
+function stopSpeech() {
+  if (speechBridge?.stopSpeech) speechBridge.stopSpeech();
+  else window.speechSynthesis?.cancel();
+}
+speakSigns.addEventListener('change', () => {
+  if (!speakSigns.checked) stopSpeech();
+});
+
 function append(sign) {
   if (sign.length > 1 && output.value && !/\s$/.test(output.value)) output.value += ' ';
   output.value += sign.length > 1 ? sign + ' ' : sign;
   output.scrollTop = output.scrollHeight;
   copyStatus.textContent = 'Added ' + sign + '.';
+  if (speakSigns.checked) {
+    if (speechBridge?.speakSign) speechBridge.speakSign(sign);
+    else if (window.speechSynthesis) {
+      const utterance = new SpeechSynthesisUtterance(sign);
+      utterance.lang = 'en';
+      window.speechSynthesis.speak(utterance);
+    }
+  }
 }
 
 function stopCamera() {
@@ -248,6 +266,7 @@ byId('space').addEventListener('click', () => {
   copyStatus.textContent = 'Added a space.';
 });
 byId('clear').addEventListener('click', () => {
+  stopSpeech();
   output.value = '';
   copyStatus.textContent = 'Transcript cleared.';
 });
